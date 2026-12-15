@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Daylight</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#172d4a;--soft:#495e76;--panel:#ffffff5e;--rim:#ffffffaf;--field:#f9fbff80;--button:#233e62;--on:#fff;--track:#59739124;--switch:#356bca;--base:#d5e8fa96;--gold:#ffce85d9;--blue:#85cafaac;--pink:#ffbfa681;--violet:#878bea6e;
+margin:0;height:100vh;overflow:auto;color:var(--ink);font:14px "Segoe UI","Microsoft YaHei UI",sans-serif;user-select:none;background:var(--base);transition:background .45s,color .45s}
+body.dark{--ink:#f4f6ff;--soft:#c0cae1;--panel:#1f2d4f63;--rim:#f3f4ff33;--field:#e8f2ff17;--button:#d6e4ff;--on:#203456;--track:#0b162f54;--switch:#5488ed;--base:#0b1533b8;--gold:#6365c7a8;--blue:#304f9596;--pink:#855ea685;--violet:#657dcd77}
+#haze{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 67% 52% at 7% 25%,var(--gold),transparent 96%),radial-gradient(ellipse 75% 58% at 96% 3%,var(--blue),transparent 90%),radial-gradient(ellipse 70% 53% at 95% 92%,var(--violet),transparent),radial-gradient(ellipse 78% 42% at 4% 86%,var(--pink),transparent);box-shadow:inset 0 0 0 1px #ffffff40;border-radius:9px}
+button,input{background:none;color:inherit;border:0;padding:0;font:inherit}button{cursor:pointer;transition:transform .18s,background .25s}button:hover{background:#ffffff22}button:active{transform:scale(.96)}button:disabled{cursor:default;opacity:.5}button:focus-visible,input:focus-visible{outline:2px solid #4883dc;outline-offset:2px}
+nav,main{position:relative}nav{display:flex;height:55px;padding:0 13px 0 24px;align-items:center}
+strong{font:650 18px "Segoe UI";letter-spacing:-.75px;flex:1}nav button{border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+nav button:hover{background:#8694ae33}#close:hover{background:#dc5858;color:white}nav svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+main{margin:7px 22px 0}.glass{border-radius:23px;background:var(--panel);border:1px solid var(--rim);backdrop-filter:blur(30px) saturate(135%);box-shadow:inset 0 1px 1px #fff2,0 6px 20px #1d315409}
+.modes{display:flex;position:relative;padding:5px;height:109px;isolation:isolate}
+.modes:before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:18px;background:linear-gradient(140deg,#fffffff5,#fff9e1ac);box-shadow:0 3px 12px #63391619,inset 0 0 0 1px #ffffffab;transition:transform .52s cubic-bezier(.2,.8,.2,1),background .4s}
+.dark .modes:before{transform:translateX(100%);background:linear-gradient(145deg,#6e80b5ad,#394a7cba);box-shadow:0 3px 12px #07143139,inset 0 0 0 1px #fff4}
+.modes button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;border-radius:18px}
+.modes svg{width:48px;height:48px;transition:transform .4s;filter:drop-shadow(0 4px 6px #364d7c30)}
+.modes button:hover svg{transform:translateY(-2px) scale(1.09)}
+.modes button[aria-pressed=false]{color:var(--soft);font-weight:400}
+.modes button[aria-pressed=false] svg{opacity:.75;transform:scale(.83)}
+#schedule{margin-top:14px;padding:0 19px}
+.row{display:flex;align-items:center;justify-content:space-between;height:73px}
+.row+.row{height:91px;border-top:1px solid #8f9bb737}
+h1,h2{font-size:15px;font-weight:600;margin:0}p{margin:5px 0 0;font-size:12px;color:var(--soft)}
+#switch{border-radius:40px;width:45px;height:26px;background:#7e8da47a;position:relative;box-shadow:inset 0 1px 3px #1a2b461f}
+#switch[aria-checked=true]{background:var(--switch)}
+#knob{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #17243d40}
+nav,nav strong{-webkit-app-region:drag;app-region:drag}
+nav button,nav button *{-webkit-app-region:no-drag;app-region:no-drag}
+.clock{display:flex;align-items:center;gap:7px;font:600 25px/1 "Segoe UI";font-variant-numeric:tabular-nums}
+.unit{display:grid;grid-template-rows:18px 28px 18px;width:56px;border-radius:15px;background:linear-gradient(155deg,var(--field),var(--panel));border:1px solid var(--rim);box-shadow:0 3px 8px #192e5810,inset 0 1px 1px #ffffff35}
+.unit:focus-within{box-shadow:0 0 0 2px #649aee90}
+.unit button{display:grid;place-items:center;border-radius:12px;color:var(--soft)}
+.unit button:before{content:"";width:6px;height:6px;border-left:1.7px solid currentColor;border-top:1.7px solid currentColor;transform:translateY(2px) rotate(45deg)}
+.unit button:last-child:before{transform:translateY(-2px) rotate(225deg)}
+.unit button:hover{background:#6899d522;color:var(--ink)}
+.unit input{width:100%;text-align:center;font:inherit;user-select:text;outline:0}
+.dots{display:grid;gap:6px}
+.dots:before,.dots:after{content:"";height:4px;width:4px;border-radius:50%;background:var(--soft)}
+.launch{display:flex;align-items:center;gap:8px;cursor:pointer;width:fit-content;margin:15px 0 0 4px;font-size:13px}
+#startup{width:16px;height:16px;margin:0;accent-color:var(--switch);cursor:pointer}
+@media(max-height:465px){.unit{grid-template-rows:15px 24px 15px}.launch{margin-top:8px}}
+#save{display:block;margin:13px 0 0;width:100%;height:48px;border-radius:16px;color:var(--on);background:var(--button);font-weight:600;letter-spacing:.8px;box-shadow:0 5px 15px #15294920}
+#save:disabled{opacity:.55;box-shadow:none}#save:not(:disabled):hover{filter:brightness(1.09);transform:translateY(-1px)}
+#feedback{text-align:center;margin:8px 0 0;overflow-wrap:anywhere;line-height:17px}
+#feedback.bad{color:#b63838}.dark #feedback.bad{color:#ffada6}
+@media(max-height:465px){nav{height:42px}.modes{height:91px}.row,.row+.row{height:65px}#save{margin-top:11px}#feedback{margin-top:7px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#toast{position:fixed;z-index:5;top:50px;left:50%;display:flex;align-items:center;gap:9px;padding:11px 17px;border-radius:20px;max-width:90%;width:max-content;box-shadow:0 6px 24px #0e23452e,inset 0 0 0 1px #ffffff26;background:#14283be8;color:#fff;backdrop-filter:blur(22px);font-size:13px;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,-10px);transition:opacity .18s,transform .22s,visibility .22s}
+#toast.visible{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#toast svg{width:18px;height:18px;flex-shrink:0}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.row.times{height:119px;position:relative;justify-content:space-around}
+.times h2{text-align:center;font-size:13px;color:var(--soft);margin-bottom:7px;font-weight:500}
+.times:after{content:"";width:1px;position:absolute;top:20px;bottom:20px;background:#8f9bb740;left:50%}
+.times .unit{width:49px}
+@media(max-height:480px){.row.times{height:95px}.times h2{margin-bottom:3px}}
+</style>
+<div id="haze"></div>
+<nav><strong>Daylight</strong>
+<button id="min" aria-label="最小化"><svg width="14" height="14"><path d="M2 7h10"/></svg></button>
+<button id="close" aria-label="收起到托盘"><svg width="14" height="14"><path d="M2 2l10 10M12 2L2 12"/></svg></button></nav>
+<main>
+<div class="modes glass" role="group" aria-label="立即切换 Windows 外观">
+<button id="day" aria-label="立即切换为白天浅色" aria-pressed="true">
+<svg viewBox="0 0 52 52" aria-hidden="true"><defs><linearGradient id="sun" x2=".35" y2="1"><stop stop-color="#ffe988"/><stop offset="1" stop-color="#ff982f"/></linearGradient></defs><circle cx="26" cy="26" r="15" fill="url(#sun)"/><g stroke="#fda02a" stroke-width="3" stroke-linecap="round"><path id="rays" d="M26 2V6M26 46v4M2 26h4m40 0h4"/><use href="#rays" transform="rotate(45 26 26)"/></g></svg>白天</button>
+<button id="night" aria-label="立即切换为黑夜深色" aria-pressed="false">
+<svg viewBox="0 0 52 52" aria-hidden="true"><defs><linearGradient id="moon" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b6caff"/></linearGradient></defs><path d="M29 4A22 22 0 1 0 48 33 19 19 0 0 1 29 4" fill="url(#moon)" stroke="#9aafe6" stroke-width=".7"/><path d="M39 5q.6 7 7 8-6.4 1-7 8-1-7-7-8 6-1 7-8M29 18q.5 4 4 4-3.5.5-4 5-.5-4.5-4-5 3.5 0 4-4" fill="#fff4cb"/></svg>黑夜</button>
+</div>
+<section id="schedule" class="glass">
+<div class="row"><div><h1>自动切换</h1><p id="next">正在读取设置…</p></div><button id="switch" role="switch" aria-label="自动切换" aria-checked="false" disabled><i id="knob"></i></button></div>
+<div class="row times"><div><h2>白天开始</h2><div class="clock" role="group" aria-label="白天开始">
+<div class="unit"><button aria-label="增加小时"></button><input aria-label="白天开始小时" value="07"><button aria-label="减少小时"></button></div>
+<span class="dots" aria-hidden="true"></span>
+<div class="unit"><button aria-label="增加分钟"></button><input aria-label="白天开始分钟" value="00"><button aria-label="减少分钟"></button></div>
+</div></div><div><h2>黑夜开始</h2><div class="clock" role="group" aria-label="黑夜开始">
+<div class="unit"><button aria-label="增加小时"></button><input aria-label="黑夜开始小时" value="19"><button aria-label="减少小时"></button></div>
+<span class="dots" aria-hidden="true"></span>
+<div class="unit"><button aria-label="增加分钟"></button><input aria-label="黑夜开始分钟" value="00"><button aria-label="减少分钟"></button></div>
+</div></div></div>
+</section>
+<label class="launch"><input type="checkbox" id="startup" disabled>开机自启</label>
+<button id="save" disabled>保存并启用</button>
+<div id="toast" role="status" aria-live="polite"><svg viewBox="0 0 20 20" aria-hidden="true"><circle fill="#7be3bd" cx="10" cy="10" r="10"/><path d="m5.5 10 3 3 6-6" fill="none" stroke="#113b39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></div>
+<p id="feedback" role="status">关闭窗口后在托盘运行</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), bridge=window.chrome.webview;
+const fields=[...document.querySelectorAll('.unit input')],toggle=$('switch'),save=$('save');
+let enabled=false,active=false,busy=true,baseline='',saving=false;
+function snapshot(){return [...times(),Number(enabled),Number(startup.checked)].join(' ')}
+let toastTimer;
+function hideToast(){
+ clearTimeout(toastTimer);
+ $('toast').classList.remove('visible');
+}
+function savedToast(message='设置已保存'){
+ hideToast();
+ $('toast').querySelector('span').textContent=message;
+ $('toast').classList.add('visible');
+ toastTimer=setTimeout(hideToast,2000);
+}
+function edited(){
+ hideToast();
+ status(snapshot()===baseline?'关闭窗口后在托盘运行':'点击保存后生效');
+ update();
+}
+const startup=$('startup');
+startup.onchange=edited;
+const pad=n=>String(n).padStart(2,'0');
+const send=message=>bridge.postMessage(message);
+const times=()=>[0,2].map(i=>pad(+fields[i].value)+':'+pad(+fields[i+1].value));
+const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3));
+function status(text,bad=false){
+ $('feedback').textContent=text;
+ $('feedback').classList.toggle('bad',bad);
+}
+function showMode(mode){
+ document.body.classList.toggle('dark',mode==='night');
+ for(const id of ['day','night'])$(id).setAttribute('aria-pressed',String(mode===id));
+}
+for(const id of ['day','night'])$(id).onclick=()=>{if(!busy&&$(id).getAttribute('aria-pressed')!=='true')send(id)};
+function update(){
+ const [d,n]=times(),a=minutes(d),b=minutes(n),now=new Date(),t=now.getHours()*60+now.getMinutes();
+ const valid=fields.every((f,i)=>/^\d{1,2}$/.test(f.value)&&Number(f.value)<(i%2?60:24))&&a!==b;
+ const light=a<b?t>=a&&t<b:t>=a||t<b;
+ const dirty=snapshot()!==baseline;
+ toggle.disabled=startup.disabled=busy;
+ save.disabled=busy||!valid||!dirty;
+ save.textContent=busy?(saving?'保存中…':'读取中…'):!valid?'请检查时间':dirty?'保存设置':'已保存';
+ document.querySelectorAll('.unit button').forEach(b=>b.disabled=busy);
+ toggle.setAttribute('aria-checked',String(enabled));
+ $('knob').style.transform='translateX('+(enabled?19:0)+'px)';
+ $('next').textContent=!valid?(a===b?'两个时间不能相同':'请输入 00–23 时和 00–59 分'):!enabled?(active?'保存后将停用':'尚未启用'):(light?n+' 切换到黑夜':d+' 切换到白天');
+}
+toggle.onclick=()=>{
+ enabled=!enabled;
+ update();
+ // Port of Amicro's Classic Toggle: stiffness 500, damping 30, mass 1.
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const frames=Array.from({length:32},(_,i)=>{
+ const t=i/60,w=Math.sqrt(500-225),s=Math.exp(-15*t)*(Math.cos(w*t)+15/w*Math.sin(w*t));
+ return {transform:'translateX('+(enabled?1-s:s)*19+'px)'};
+ });
+ $('knob').animate(frames,{duration:520});
+ }
+ edited();
+};
+fields.forEach((field,i)=>{
+ field.inputMode='numeric';field.maxLength=2;field.disabled=true;
+ field.onfocus=()=>field.select();
+ field.onmouseup=e=>e.preventDefault();
+ field.oninput=()=>{
+ field.value=field.value.replace(/\D/g,'');
+ if(field.value.length===2 && i%2===0 && +field.value<24)fields[i+1].focus();
+ edited();
+ };
+ field.onblur=()=>{if(field.value.length===1)field.value=pad(field.value);update()};
+ const step=delta=>{
+   if(busy)return;
+   const value=Number(field.value)||0;
+   field.value=pad(i%2?(value+60+delta)%60:(value+24+delta)%24);
+   edited();
+ };
+ field.previousElementSibling.onclick=()=>step(1);
+ field.nextElementSibling.onclick=()=>step(-1);
+ field.parentElement.onwheel=e=>{e.preventDefault();if(e.deltaY)step(e.deltaY<0?1:-1)};
+ field.onkeydown=e=>{
+   if(['ArrowUp','ArrowDown'].includes(e.key)){
+     e.preventDefault();step(e.key==='ArrowUp'?1:-1);field.select();
+   }
+ };
+});
+save.onclick=()=>{
+ if(busy||save.disabled)return;
+ fields.forEach(f=>{f.value=pad(+f.value);f.disabled=true});
+ saving=busy=true;update();
+ send('save '+snapshot());
+};
+$('close').onclick=()=>send('close');
+$('min').onclick=()=>send('min');
+document.onkeydown=e=>{if(e.key==='Escape')send('close');if(e.key==='Enter'&&fields.includes(e.target)){e.target.blur();save.click()}};
+bridge.addEventListener('message',e=>{
+ const msg=e.data;
+ if(msg==='day'||msg==='night'){showMode(msg);update();return}
+ if(msg.startsWith('state ')||msg.startsWith('manual ')){
+   const parts=msg.split(' ');
+   const manual=parts.shift()==='manual';
+   if(manual)showMode(parts.shift());
+   const [day,night,automatic,login]=parts;
+   const values=[...day.split(':'),...night.split(':')];
+   fields.forEach((field,i)=>field.value=values[i]);
+   active=enabled=automatic==='1';
+   startup.checked=login==='1';
+   baseline=snapshot();
+   if(manual){
+     status('关闭窗口后在托盘运行');
+     savedToast('外观已切换，时间已恢复默认');
+   }
+ }else if(msg==='saved'||msg==='partial'){
+ baseline=snapshot();
+ active=enabled;send('mode');
+ if(msg==='saved'){
+   status('关闭窗口后在托盘运行');
+   savedToast();
+ }else status('设置已保存，当前颜色应用失败',true);
+ }else{status(msg.replace(/^error /,''),true)}
+ saving=busy=false;fields.forEach(f=>f.disabled=false);update();
+});
+update();send('mode');send('read');setInterval(()=>{update();send('mode')},60000);
+</script></html>
